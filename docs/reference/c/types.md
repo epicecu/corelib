@@ -15,7 +15,7 @@ Corelib semantic major version.
 ## `CORELIB_VERSION_MINOR`
 
 ```c
-#define CORELIB_VERSION_MINOR 0u
+#define CORELIB_VERSION_MINOR 1u
 ```
 
 Corelib semantic minor version.

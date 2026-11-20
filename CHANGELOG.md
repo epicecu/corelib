@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Added an allocation-free fixed-frame stream decoder and partial-write queue for ordered byte transports.
+
 ## 1.0.0
 
 - Added a dedicated blocking MISRA C:2012 analysis task, workflow, status

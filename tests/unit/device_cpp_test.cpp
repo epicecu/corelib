@@ -112,7 +112,7 @@ TEST(DeviceCppFacade, ProvidesFixedStorageAndOperationParity) {
   EXPECT_TRUE(device.get() == device.nativeHandle());
 
   const corelib::Version version = device.version();
-  EXPECT_TRUE(version.major == 1u && version.minor == 0u &&
+  EXPECT_TRUE(version.major == 1u && version.minor == 1u &&
               version.patch == 0u && version.pfp_version == 1u &&
               version.transaction_version == 2u);
   corelib::Limits limits{};
