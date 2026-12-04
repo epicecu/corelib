@@ -18,6 +18,26 @@ The send callback attempts one complete frame without blocking:
 
 Never partially consume a frame and then return `CORELIB_SEND_BUSY`.
 
+## Ordered byte streams
+
+`corelib/frame_stream.h` adapts an ordered byte stream without making TCP, TLS,
+or any network stack part of Corelib. The decoder retains a partial frame and
+emits exactly one 64-byte frame at a time. Call it repeatedly with the unconsumed
+suffix when one read contains several frames.
+
+The writer copies accepted frames into fixed caller-owned storage. After
+`corelib_frame_stream_writer_peek()`, pass the returned byte range to the
+platform stream and report only the bytes actually accepted with
+`corelib_frame_stream_writer_consume()`. A full writer returns
+`CORELIB_SEND_BUSY` before consuming the source frame, preserving the ordinary
+send-callback contract.
+
+Reset both helpers before registering a new stream link and after EOF, timeout,
+authentication failure, or link removal. Reset discards incomplete input and
+partially written output so bytes cannot cross connection boundaries. The
+platform continues to own socket/TLS deadlines, authentication, backpressure,
+and the call to `corelib_add_link()` or `corelib_remove_link()`.
+
 ## Execution ownership
 
 One application execution context owns each Corelib context. Calls for that

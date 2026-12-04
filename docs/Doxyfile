@@ -1,5 +1,5 @@
 PROJECT_NAME           = "Corelib"
-PROJECT_NUMBER         = 1.0.0
+PROJECT_NUMBER         = 1.1.0
 OUTPUT_DIRECTORY       = build/docs/api
 INPUT                  = src/corelib src/Corelib.h
 RECURSIVE              = YES

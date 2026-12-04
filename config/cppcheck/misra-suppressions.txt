@@ -8,6 +8,7 @@ misra-c2012-2.5:src/corelib/device.h
 misra-c2012-8.7:src/corelib/device.c
 misra-c2012-8.7:src/corelib/gateway.c
 misra-c2012-8.7:src/corelib/serial.c
+misra-c2012-8.7:src/corelib/frame_stream.c
 
 # Caller-owned fixed storage and Nanopb callback state require conversions
 # between opaque pointers and their validated internal representations.
@@ -23,6 +24,7 @@ misra-c2012-11.6:src/corelib/gateway.c
 misra-c2012-12.1:src/corelib/device.c
 misra-c2012-12.1:src/corelib/gateway.c
 misra-c2012-12.1:src/corelib/serial.c
+misra-c2012-12.1:src/corelib/frame_stream.c
 misra-c2012-12.1:src/protocol/pfp.c
 misra-c2012-12.1:src/protocol/transaction.c
 
@@ -31,6 +33,7 @@ misra-c2012-12.1:src/protocol/transaction.c
 misra-c2012-15.5:src/corelib/device.c
 misra-c2012-15.5:src/corelib/gateway.c
 misra-c2012-15.5:src/corelib/serial.c
+misra-c2012-15.5:src/corelib/frame_stream.c
 misra-c2012-15.5:src/protocol/pfp.c
 misra-c2012-15.5:src/protocol/transaction.c
 

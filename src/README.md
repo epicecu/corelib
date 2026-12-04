@@ -14,10 +14,15 @@ Applications using the C API include:
 ```c
 #include <corelib/device.h>
 #include <corelib/gateway.h>
+#include <corelib/frame_stream.h>
 ```
 
 C++ applications use the corresponding `.hpp` headers. The `.c` files are the
 compiled implementations and are not installed as public headers.
+
+`frame_stream.h` is a transport-neutral C helper for assembling exact PFP
+frames from ordered bytes and draining accepted frames through partial writes.
+It is allocation-free and keeps all storage under application ownership.
 
 ## `internal/`
 

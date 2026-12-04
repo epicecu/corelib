@@ -16,7 +16,7 @@ extern "C" {
 /** @brief Corelib semantic major version. */
 #define CORELIB_VERSION_MAJOR 1u
 /** @brief Corelib semantic minor version. */
-#define CORELIB_VERSION_MINOR 0u
+#define CORELIB_VERSION_MINOR 1u
 /** @brief Corelib semantic patch version. */
 #define CORELIB_VERSION_PATCH 0u
 /** @brief Supported PFP version. */

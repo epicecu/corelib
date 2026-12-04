@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(corelib VERSION 1.0.0 LANGUAGES C CXX)
+project(corelib VERSION 1.1.0 LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -24,6 +24,7 @@ endif()
 
 add_library(corelib_device
   src/corelib/device.c
+  src/corelib/frame_stream.c
   src/corelib/serial.c
   src/protocol/pfp.c
   src/protocol/transaction.c
@@ -133,6 +134,8 @@ if(CORELIB_BUILD_TESTS)
     tests/unit/device_failure_test.cpp corelib_device "device;c")
   corelib_add_unit_test(corelib_protocol_unit_tests
     tests/unit/protocol_test.cpp corelib_device "protocol;c")
+  corelib_add_unit_test(corelib_frame_stream_unit_tests
+    tests/unit/frame_stream_test.cpp corelib_device "transport;c")
   if(CORELIB_BUILD_GATEWAY)
     corelib_add_unit_test(corelib_gateway_c_unit_tests
       tests/unit/gateway_c_test.cpp corelib_gateway "gateway;c")
