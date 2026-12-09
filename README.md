@@ -160,6 +160,8 @@ task quality:docs          # Verify comments and generated API pages.
 task quality:misra         # Analyse the owned C implementation.
 task docs:build            # Build the public documentation site.
 task docs:serve            # Serve documentation at http://localhost:8000.
+CORELIB_RELEASE_TAG=1.0.0 task docs:release:check
+                           # Validate a local numeric release tag.
 task all                   # Run the complete software release gate.
 ```
 
