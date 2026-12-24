@@ -1127,7 +1127,9 @@ static corelib_status_t process_gateway_control(corelib_gateway_context_t *g, co
       }
     }
     (void)ingress;
-    return selected ? CORELIB_OK : CORELIB_NOT_FOUND;
+    /* A scan over all available links may legitimately find none. Only
+     * an explicitly requested link must be present and compatible. */
+    return (selected || f.value[TLV_LINK_ID] == NULL) ? CORELIB_OK : CORELIB_NOT_FOUND;
   }
   if (opcode == CONTROL_ADDRESS_ASSIGN) {
     size_t i;

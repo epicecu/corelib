@@ -994,4 +994,19 @@ TEST(GatewayCApi, RequiresProbeAndValidLocalSessionStartForReplacement) {
   EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 8, start, n, 8), CORELIB_OK);
   EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 7, 9, heartbeat, 8, 9), CORELIB_INVALID_STATE);
   EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 10, heartbeat, 8, 10), CORELIB_OK);
+
+  uint8_t discovery[40]{};
+  uint8_t token[16]{1};
+  size_t length = field(discovery, header(discovery, 3, 11), 11, token, 16);
+  const auto before = fixture.frame_count;
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 11, discovery, length, 11), CORELIB_OK);
+  EXPECT_EQ(fixture.frame_count, before);
+  length = header(discovery, 3, 12);
+  discovery[length++] = 4;
+  discovery[length++] = 2;
+  discovery[length++] = 99;
+  discovery[length++] = 0;
+  length = field(discovery, length, 11, token, 16);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 12, discovery, length, 12), CORELIB_NOT_FOUND);
+  EXPECT_EQ(fixture.frame_count, before + 1);
 }
