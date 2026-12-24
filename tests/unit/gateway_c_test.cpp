@@ -957,3 +957,41 @@ TEST(GatewayCApi, CoversDiscoveryAssignmentFailuresAndExpiry) {
   EXPECT_EQ(usage.discoveries, 0u);
   EXPECT_GT(fixture.diagnostic_count, 0u);
 }
+
+TEST(GatewayCApi, RequiresProbeAndValidLocalSessionStartForReplacement) {
+  storage_t storage{};
+  fixture_t fixture{};
+  corelib_gateway_config_t config{};
+  corelib_gateway_context_t *gateway = nullptr;
+  configure(&config, &storage, &fixture);
+  ASSERT_EQ(corelib_gateway_init(storage.gateway_context, sizeof(storage.gateway_context), &config, &gateway), CORELIB_OK);
+  corelib_link_config_t link{};
+  link.link_id = 1;
+  link.available = true;
+  link.role = CORELIB_LINK_UPSTREAM;
+  link.transport_context = reinterpret_cast<void *>(uintptr_t{1});
+  ASSERT_EQ(corelib_gateway_add_link(gateway, &link), CORELIB_OK);
+  uint8_t start[32]{};
+  const auto n = field32(start, header(start, 1, 10), 9, 2000);
+  ASSERT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 7, 1, start, n, 1), CORELIB_OK);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 2, start, n, 2), CORELIB_INVALID_STATE);
+  corelib_pfp_frame_t probe{};
+  probe.type = CORELIB_PFP_PROBE_REQUEST;
+  probe.source = 1;
+  probe.message_id = 3;
+  probe.frame_index = 1;
+  probe.frame_count = 1;
+  probe.hop_limit = 1;
+  uint8_t encoded[64]{};
+  ASSERT_EQ(corelib_pfp_encode(&probe, encoded), CORELIB_OK);
+  ASSERT_EQ(corelib_gateway_receive_frame(gateway, 1, encoded, 3), CORELIB_OK);
+  uint8_t heartbeat[8]{};
+  header(heartbeat, 8, 0);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 4, heartbeat, 8, 4), CORELIB_INVALID_STATE);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 5, start, 8, 5), CORELIB_INVALID_FRAME);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 7, 6, heartbeat, 8, 6), CORELIB_OK);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 3, 1, 8, 7, start, n, 7), CORELIB_INVALID_STATE);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 8, start, n, 8), CORELIB_OK);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 7, 9, heartbeat, 8, 9), CORELIB_INVALID_STATE);
+  EXPECT_EQ(deliver_one(gateway, 1, CORELIB_PFP_CONTROL, 2, 1, 8, 10, heartbeat, 8, 10), CORELIB_OK);
+}

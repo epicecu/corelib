@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define GATEWAY_SIGNATURE 0x50444757u
+#define CONTROL_SESSION_START 1u
 #define CONTROL_DISCOVER 3u
 #define CONTROL_NODE_FOUND 4u
 #define CONTROL_ADDRESS_ASSIGN 5u
@@ -1014,8 +1015,13 @@ static corelib_status_t process_gateway_control(corelib_gateway_context_t *g, co
   if (!decode_control(bytes, size, &opcode, &transaction, &f)) {
     return CORELIB_INVALID_FRAME;
   }
-  if (opcode == 1u || opcode == 8u || opcode == CONTROL_SESSION_END) {
-    if (opcode == 1u && source != CORELIB_ROOT_ADDRESS) {
+  const bool replacing = g->device->session_state != CORELIB_SESSION_INACTIVE &&
+                         frame_session != g->device->session_id;
+  if (replacing && opcode != CONTROL_SESSION_START) {
+    return CORELIB_INVALID_STATE;
+  }
+  if (opcode == CONTROL_SESSION_START || opcode == 8u || opcode == CONTROL_SESSION_END) {
+    if (opcode == CONTROL_SESSION_START && source != CORELIB_ROOT_ADDRESS) {
       return CORELIB_INVALID_FRAME;
     }
     if (opcode == CONTROL_SESSION_END) {
@@ -1036,7 +1042,9 @@ static corelib_status_t process_gateway_control(corelib_gateway_context_t *g, co
     }
     const corelib_status_t status = corelib_process_control_message(
         g->device, bytes, size, frame_session);
-    if (status == CORELIB_OK && opcode == CONTROL_SESSION_END) {
+    /* A validated takeover commits before the status reply can be queued. */
+    if ((status == CORELIB_OK && opcode == CONTROL_SESSION_END) ||
+        (replacing && frame_session == g->device->session_id)) {
       clear_gateway(g, true);
     }
     return status;
@@ -1658,6 +1666,14 @@ corelib_status_t corelib_gateway_receive_frame(corelib_gateway_context_t *g, cor
   }
   if (g->device->session_state != CORELIB_SESSION_INACTIVE &&
       frame.session_id != g->device->session_id) {
+    /* Only reassemble a local root control after a probe. The complete
+     * request still has to pass the device's SessionStart validation. */
+    if (g->device->session_takeover_allowed &&
+        link->role == CORELIB_LINK_UPSTREAM &&
+        frame.type == CORELIB_PFP_CONTROL && frame.destination == local &&
+        frame.source == CORELIB_ROOT_ADDRESS) {
+      return accept_control_fragment(g, ingress, &frame);
+    }
     return CORELIB_INVALID_STATE;
   }
   if (link->role == CORELIB_LINK_DOWNSTREAM) {
