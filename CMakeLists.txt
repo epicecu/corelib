@@ -25,6 +25,7 @@ endif()
 add_library(corelib_device
   src/corelib/device.c
   src/corelib/frame_stream.c
+  src/corelib/receipt.c
   src/corelib/serial.c
   src/protocol/pfp.c
   src/protocol/transaction.c
@@ -134,6 +135,8 @@ if(CORELIB_BUILD_TESTS)
     tests/unit/device_failure_test.cpp corelib_device "device;c")
   corelib_add_unit_test(corelib_protocol_unit_tests
     tests/unit/protocol_test.cpp corelib_device "protocol;c")
+  corelib_add_unit_test(corelib_receipt_unit_tests
+    tests/unit/receipt_test.cpp corelib_device "protocol;c")
   corelib_add_unit_test(corelib_frame_stream_unit_tests
     tests/unit/frame_stream_test.cpp corelib_device "transport;c")
   if(CORELIB_BUILD_GATEWAY)
@@ -235,6 +238,11 @@ if(CORELIB_BUILD_EXAMPLES)
 endif()
 
 if(CORELIB_BUILD_FUZZERS)
+  add_executable(corelib_receipt_fuzz tests/fuzz/receipt_fuzz.c src/corelib/receipt.c)
+  target_include_directories(corelib_receipt_fuzz PRIVATE src)
+  target_compile_options(corelib_receipt_fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
+  target_link_options(corelib_receipt_fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
+
   add_executable(corelib_frame_fuzz tests/fuzz/frame_fuzz.c)
   target_compile_options(corelib_frame_fuzz PRIVATE
     -fsanitize=fuzzer,address,undefined
