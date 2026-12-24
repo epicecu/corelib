@@ -38,6 +38,11 @@ jobs:
       - run: sudo apt-get install -y doxygen
       - run: npm ci
       - run: task docs:versions:check
+      - name: Check release consistency
+        if: github.ref_type == 'tag'
+        run: task docs:release:check
+        env:
+          CORELIB_RELEASE_TAG: ${{ github.ref_name }}
       - if: github.event_name == 'pull_request'
         run: task docs:build DOCS_BASE=/corelib/
         env:
@@ -46,6 +51,8 @@ jobs:
           CORELIB_DOCS_VERSIONS: '[{"label":"Latest","url":"https://epicecu.github.io/corelib/"}]'
       - if: github.event_name != 'pull_request'
         run: task docs:versions:build DOCS_SITE_ORIGIN=https://epicecu.github.io DOCS_PROJECT_BASE=/corelib/
+        env:
+          CORELIB_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4

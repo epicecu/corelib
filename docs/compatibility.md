@@ -19,6 +19,19 @@ patch online.
 Versioned publishing begins with the first release containing the documentation
 toolchain. Earlier tags are not reconstructed or backfilled.
 
+Before publishing a numeric tag, create it locally and run:
+
+```sh
+CORELIB_RELEASE_TAG=1.0.0 task docs:release:check
+```
+
+The check requires the tag to agree with the versions in CMake, Arduino, npm,
+and package-lock metadata. It also requires a matching changelog entry and the
+documentation inputs used by the version selector. The documentation workflow
+repeats the check for tag pushes, builds the tagged site, and stops publication
+unless that version appears in the generated documentation and version
+manifest.
+
 ## Wire compatibility
 
 The change from the former expansion of PFP to **Portable Frame Protocol** is a

@@ -115,6 +115,11 @@ tasks:
       - '{{.PYTHON}} -m unittest discover -s tools/tests -p ''test_docs_*.py'''
       - '{{.PYTHON}} tools/docs_versions.py list'
 
+  docs:release:check:
+    desc: Validate a numeric release tag before documentation publication
+    cmds:
+      - '{{.PYTHON}} tools/docs_versions.py check-release'
+
   docs:versions:build:
     desc: Assemble Latest and retained release documentation for GitHub Pages
     cmds:
